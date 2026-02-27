@@ -1,0 +1,517 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gallery Showcase</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-hover: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            transition: var(--transition);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        body.rtl {
+            font-family: 'Cairo', sans-serif;
+            direction: rtl;
+        }
+
+        /* Language Selector Overlay */
+        #lang-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-body);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s ease;
+        }
+
+        #lang-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .lang-title {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .lang-btn-group {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .lang-btn {
+            padding: 1rem 2.5rem;
+            font-size: 1.2rem;
+            border: 2px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-main);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+        }
+
+        .lang-btn:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+
+        /* Main App */
+        #app {
+            opacity: 0;
+            transition: opacity 0.8s ease;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        #app.visible {
+            opacity: 1;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 0;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .theme-toggle {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .lang-switch {
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            transition: var(--transition);
+        }
+
+        .lang-switch:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Navigation Tabs */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        .tab-btn {
+            padding: 0.75rem 2rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            color: var(--text-muted);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1rem;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .tab-btn:hover:not(.active) {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Gallery Grid */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            padding-bottom: 4rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            opacity: 0;
+            transform: translateY(30px);
+            border: 1px solid var(--border);
+            position: relative;
+        }
+
+        .card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .card-img-wrapper {
+            height: 220px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .card:hover .card-img {
+            transform: scale(1.05);
+        }
+
+        .card-content {
+            padding: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        .card-desc {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--primary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        body.rtl .badge {
+            right: auto;
+            left: 1rem;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border);
+            margin-top: auto;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-in {
+            animation: fadeIn 0.6s ease forwards;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .lang-btn-group {
+                flex-direction: column;
+                width: 80%;
+            }
+            .lang-btn {
+                width: 100%;
+                text-align: center;
+            }
+            .tabs {
+                gap: 0.5rem;
+            }
+            .tab-btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Language Selection Overlay -->
+    <div id="lang-overlay">
+        <h1 class="lang-title" data-i18n="welcome">Welcome to the Gallery</h1>
+        <div class="lang-btn-group">
+            <button class="lang-btn" onclick="selectLanguage('en')">English</button>
+            <button class="lang-btn" onclick="selectLanguage('ar')">العربية</button>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="app">
+        <header>
+            <div class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                <span data-i18n="brand">Showcase</span>
+            </div>
+            <div class="controls">
+                <button class="lang-switch" onclick="toggleLanguage()" id="current-lang-display">EN/AR</button>
+                <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle Theme">
+                    <svg id="theme-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                </button>
+            </div>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-btn active" onclick="switchTab('cars')" data-i18n="tabCars">Cars</button>
+            <button class="tab-btn" onclick="switchTab('food')" data-i18n="tabFood">Food</button>
+        </nav>
+
+        <main id="gallery-container" class="gallery-grid">
+            <!-- Content injected via JS -->
+        </main>
+
+        <footer>
+            <p data-i18n="footer">© 2024 Showcase Gallery. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Data
+        const content = {
+            en: {
+                welcome: "Welcome to the Gallery",
+                brand: "Showcase",
+                tabCars: "Cars",
+                tabFood: "Food & Pizza",
+                footer: "© 2024 Showcase Gallery. All rights reserved.",
+                cars: [
+                    { title: "Neon Sport", desc: "A sleek red sports car designed for the night city.", img: "https://image.qwenlm.ai/public_source/8afe45b7-d340-4352-b0b0-847efda494c9/182c71d7c-3275-48c6-a0db-4fe8f030cb52.png" },
+                    { title: "Sunset Cruiser", desc: "Luxury black SUV enjoying the coastal highway.", img: "https://image.qwenlm.ai/public_source/8afe45b7-d340-4352-b0b0-847efda494c9/1871b0465-7150-45ad-b511-18603442d334.png" },
+                    { title: "Future Electric", desc: "Futuristic blue electric car in a minimalist showroom.", img: "https://image.qwenlm.ai/public_source/8afe45b7-d340-4352-b0b0-847efda494c9/1f420a419-9ce0-4a67-a540-6f7f7e9d77d7.png" },
+                    { title: "Classic Vintage", desc: "A timeless cream vintage car with elegant curves.", img: "https://image.qwenlm.ai/public_source/8afe45b7-d340-4352-b0b0-847efda494c9/128f9483a-3b72-4a0b-b8a1-5bdddc13d98f.png" }
+                ],
+                food: [
+                    { title: "Pepperoni Pizza", desc: "Delicious hot pizza with melted cheese and spices.", img: "https://image.qwenlm.ai/public_source/8afe45b7-d340-4352-b0b0-847efda494c9/1f8c11c8b-989f-4daa-a4e2-a95e6015cfa1.png" },
+                    { title: "Gourmet Burger", desc: "Juicy beef burger with fresh fries and cold drink.", img: "https://image.qwenlm.ai/public_source/8afe45b7-d340-4352-b0b0-847efda494c9/1933e7635-e1d7-4d06-b975-d3ab59363f4c.png" },
+                    { title: "Fresh Salad", desc: "Healthy bowl with avocado, tomatoes, and greens.", img: "https://image.qwenlm.ai/public_source/8afe45b7-d340-4352-b0b0-847efda494c9/1fe086dbf-ba5b-4611-92ae-bbfa9b6bd1b6.png" },
+                    { title: "Creamy Pasta", desc: "Traditional carbonara pasta with crispy bacon.", img: "https://image.qwenlm.ai/public_source/8afe45b7-d340-4352-b0b0-847efda494c9/1e35f7e10-e4a8-4fc7-9eb6-3fa2b64eac28.png" }
+                ]
+            },
+            ar: {
+                welcome: "مرحباً بكم في المعرض",
+                brand: "معرض",
+                tabCars: "سيارات",
+                tabFood: "طعام وبيتزا",
+                footer: "© 2024 معرض الصور. جميع الحقوق محفوظة.",
+                cars: [
+                    { title: "سيارة رياضية نيون", desc: "سيارة رياضية حمراء أنيقة مصممة لمدينة الليل.", img: "https://image.qwenlm.ai/public_source/8afe45b7-d340-4352-b0b0-847efda494c9/182c71d7c-3275-48c6-a0db-4fe8f030cb52.png" },
+                    { title: "كروزر الغروب", desc: "سيارة دفع رباعي سوداء فاخرة على الطريق الساحلي.", img: "https://image.qwenlm.ai/public_source/8afe45b7-d340-4352-b0b0-847efda494c9/1871b0465-7150-45ad-b511-18603442d334.png" },
+                    { title: "كهربائية مستقبلية", desc: "سيارة كهربائية زرقاء مستقبلية في صالة عرض.", img: "https://image.qwenlm.ai/public_source/8afe45b7-d340-4352-b0b0-847efda494c9/1f420a419-9ce0-4a67-a540-6f7f7e9d77d7.png" },
+                    { title: "كلاسيكية عتيقة", desc: "سيارة كلاسيكية كريمية اللون ذات خطوط أنيقة.", img: "https://image.qwenlm.ai/public_source/8afe45b7-d340-4352-b0b0-847efda494c9/128f9483a-3b72-4a0b-b8a1-5bdddc13d98f.png" }
+                ],
+                food: [
+                    { title: "بيتزا بيبيروني", desc: "بيتزا ساخنة لذيذة مع جبن ذواب وتوابل.", img: "https://image.qwenlm.ai/public_source/8afe45b7-d340-4352-b0b0-847efda494c9/1f8c11c8b-989f-4daa-a4e2-a95e6015cfa1.png" },
+                    { title: "برجر فاخر", desc: "برجر لحم عصير مع بطاطس مقلية ومشروب بارد.", img: "https://image.qwenlm.ai/public_source/8afe45b7-d340-4352-b0b0-847efda494c9/1933e7635-e1d7-4d06-b975-d3ab59363f4c.png" },
+                    { title: "سلطة طازجة", desc: "وعاء صحي مع أفوكادو وطماطم وخضروات.", img: "https://image.qwenlm.ai/public_source/8afe45b7-d340-4352-b0b0-847efda494c9/1fe086dbf-ba5b-4611-92ae-bbfa9b6bd1b6.png" },
+                    { title: "باستا كريمية", desc: "باستا كربونارا تقليدية مع لحم مقدد مقرمش.", img: "https://image.qwenlm.ai/public_source/8afe45b7-d340-4352-b0b0-847efda494c9/1e35f7e10-e4a8-4fc7-9eb6-3fa2b64eac28.png" }
+                ]
+            }
+        };
+
+        let currentLang = 'en';
+        let currentTab = 'cars';
+        let isDarkMode = false;
+
+        // Initialization
+        function selectLanguage(lang) {
+            currentLang = lang;
+            document.getElementById('lang-overlay').classList.add('hidden');
+            document.getElementById('app').classList.add('visible');
+            
+            if (lang === 'ar') {
+                document.body.classList.add('rtl');
+                document.documentElement.lang = 'ar';
+            } else {
+                document.body.classList.remove('rtl');
+                document.documentElement.lang = 'en';
+            }
+            
+            updateTexts();
+            renderGallery();
+        }
+
+        function toggleLanguage() {
+            const newLang = currentLang === 'en' ? 'ar' : 'en';
+            selectLanguage(newLang);
+        }
+
+        function updateTexts() {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (content[currentLang][key]) {
+                    el.textContent = content[currentLang][key];
+                }
+            });
+            document.getElementById('current-lang-display').textContent = currentLang === 'en' ? 'AR' : 'EN';
+        }
+
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            document.body.setAttribute('data-theme', isDarkMode ? 'dark' : 'light');
+            
+            const icon = document.getElementById('theme-icon');
+            if (isDarkMode) {
+                // Moon icon path
+                icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+            } else {
+                // Sun icon path
+                icon.innerHTML = '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>';
+            }
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            
+            // Update buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.getAttribute('onclick').includes(tab)) {
+                    btn.classList.add('active');
+                }
+            });
+
+            renderGallery();
+        }
+
+        function renderGallery() {
+            const container = document.getElementById('gallery-container');
+            container.innerHTML = '';
+            
+            const items = content[currentLang][currentTab];
+            
+            items.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.style.animationDelay = `${index * 100}ms`;
+                
+                card.innerHTML = `
+                    <div class="card-img-wrapper">
+                        <span class="badge">${currentLang === 'en' ? (currentTab === 'cars' ? 'Car' : 'Food') : (currentTab === 'cars' ? 'سيارة' : 'طعام')}</span>
+                        <img src="${item.img}" alt="${item.title}" class="card-img" loading="lazy">
+                    </div>
+                    <div class="card-content">
+                        <h3 class="card-title">${item.title}</h3>
+                        <p class="card-desc">${item.desc}</p>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+                
+                // Trigger animation
+                setTimeout(() => {
+                    card.classList.add('visible');
+                }, 50 + (index * 100));
+            });
+        }
+
+        // Initialize theme based on system preference
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            toggleTheme();
+        }
+    </script>
+</body>
+</html>
+
